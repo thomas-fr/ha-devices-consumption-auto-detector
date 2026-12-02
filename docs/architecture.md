@@ -187,10 +187,16 @@ C'est le pont entre l'objectif 2 et l'objectif 1.
 | **M4** | Découverte → config flow, appareils sans indicateur | Boucle complète objectif 2 → objectif 1 |
 | **M5** | Appareils `multi_state` et `cycle` (DTW), multi-phase, puissance réactive | Lave-linge et four reconnus |
 
-## 8. Questions ouvertes
+## 8. Décisions
 
-1. **Capteur général disponible chez toi :** quel matériel et quelle fréquence réelle de mise à jour dans HA ? Le choix de la granularité minimale exploitable en dépend.
-2. **Distribution :** publier `dcad_core` sur PyPI (propre, recommandé) ou l'embarquer dans `custom_components` (plus simple au début) ?
-3. **Nom définitif** du domaine et du package.
-4. **Puissance réactive ou facteur de puissance** disponible ? Elle améliore beaucoup la séparation d'appareils de même puissance active.
-5. **Multi-phase** dès le MVP, ou plus tard ?
+| Sujet | Décision | Conséquence |
+|---|---|---|
+| Capteur général | **Linky via TIC** et **Shelly EM** | Le noyau doit accepter de la puissance apparente (TIC) comme de la puissance active (Shelly), ainsi que des fréquences de mise à jour d'environ 1 à 10 s. L'évaluation compare les deux sources sur les mêmes périodes. |
+| Puissance réactive | **Non disponible** | Le MVP travaille sur la puissance active ou apparente seule. Le modèle de données garde un canal optionnel pour plus tard. |
+| Distribution du noyau | **PyPI** | `dcad_core` est publié sur PyPI et figé en version dans `manifest.json`. Il faut une CI de publication. |
+| Multi-phase | **Plus tard** (jalon M5) | MVP mono-capteur. Les types portent quand même un identifiant de capteur pour pouvoir étendre. |
+
+## 9. Questions ouvertes
+
+1. **Nom définitif** du domaine HA et du package (`dcad` / `dcad_core` sont provisoires).
+2. **Linky ou Shelly comme source principale ?** Il faut aussi savoir si les deux mesurent le même périmètre (tout le logement, ou un circuit pour le Shelly).
