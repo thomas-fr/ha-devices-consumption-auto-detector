@@ -1,0 +1,36 @@
+# Local agent instructions (never pushed)
+CLAUDE.md
+CLAUDE.local.md
+.claude/settings.local.json
+
+# Secrets and credentials
+.env
+.env.*
+!.env.example
+secrets.yaml
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+credentials*.json
+token*.txt
+
+# Real Home Assistant data exports (anonymize before committing anything derived)
+*.db
+*.db-shm
+*.db-wal
+home-assistant_v2.db*
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.coverage
