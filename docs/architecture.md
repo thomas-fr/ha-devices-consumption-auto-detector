@@ -1,6 +1,6 @@
 # Proposition d'architecture
 
-> Statut : **proposition**, à discuter. Voir aussi [l'état de l'art](etat-de-l-art.md).
+> Statut : **proposition**, à discuter. Voir aussi [l'état de l'art](etat-de-l-art.md). Le découpage en PR est dans [le plan d’implémentation](plan.md).
 
 ## 1. Principes
 
