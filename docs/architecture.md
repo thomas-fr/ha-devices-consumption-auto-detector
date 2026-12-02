@@ -14,9 +14,9 @@
 
 ```
 ha-devices-consumption-auto-detector/
-├── core/                         # package Python « dcad_core » (publié sur PyPI)
+├── core/                         # package Python « watt_detective_core » (publié sur PyPI)
 │   ├── pyproject.toml
-│   ├── src/dcad_core/
+│   ├── src/watt_detective_core/
 │   │   ├── model.py              # types : PowerSeries, StateEvent, Edge, Activation, Signature, Candidate
 │   │   ├── preprocess.py         # rééchantillonnage (maintien de la dernière valeur), trous, unités
 │   │   ├── edges.py              # états stables + détection des fronts
@@ -29,8 +29,8 @@ ha-devices-consumption-auto-detector/
 ├── evaluation/                   # hors runtime : NILMTK, UK-DALE / REFIT, notebooks, métriques
 │   ├── pyproject.toml            # dépendances lourdes : nilmtk, pandas…
 │   └── ...
-├── custom_components/dcad/       # intégration HA (installable par HACS)
-│   ├── manifest.json             # requirements: ["dcad_core==x.y.z"]
+├── custom_components/watt_detective/       # intégration HA (installable par HACS)
+│   ├── manifest.json             # requirements: ["watt_detective_core==x.y.z"]
 │   ├── __init__.py, config_flow.py, coordinator.py, store.py
 │   ├── sensor.py, binary_sensor.py
 │   └── translations/ (fr, en)
@@ -38,9 +38,9 @@ ha-devices-consumption-auto-detector/
 └── docs/
 ```
 
-Le noyau et l'intégration vivent dans le même dépôt, mais sont versionnés et testés séparément. L'intégration dépend d'une version **figée** de `dcad_core` sur PyPI : c'est la pratique standard de HA. Pour le développement, on fait un `pip install -e core/`.
+Le noyau et l'intégration vivent dans le même dépôt, mais sont versionnés et testés séparément. L'intégration dépend d'une version **figée** de `watt_detective_core` sur PyPI : c'est la pratique standard de HA. Pour le développement, on fait un `pip install -e core/`.
 
-Les noms `dcad_core` et le domaine `dcad` sont provisoires.
+Le domaine HA est `watt_detective` et le package PyPI `watt_detective_core`.
 
 ## 3. Modèle de données (noyau)
 
@@ -130,7 +130,7 @@ Bonus : si l'appareil a aussi une prise mesurée, elle sert de **vérité terrai
 setup ──▶ chargement Store ──▶ import historique (recorder, dans l'executor)
                                    │
                                    ▼
-                     learn_signatures + discover   (dcad_core, executor)
+                     learn_signatures + discover   (watt_detective_core, executor)
                                    │
           ┌────────────────────────┴──────────────────────┐
           ▼                                               ▼
@@ -143,15 +143,15 @@ setup ──▶ chargement Store ──▶ import historique (recorder, dans l'e
 
 - **Historique.** Le recorder ne garde que 10 jours par défaut. On réapprend donc de façon **incrémentale** : on cumule dans le `Store` les activations déjà extraites, ce qui évite de dépendre de la rétention. Les statistiques long terme (moyennes sur 5 min) sont trop grossières pour les fronts : on ne les utilise que pour la charge de base.
 - **Stockage.** `helpers.storage.Store` (JSON versionné) contient les signatures, les candidats, les activations récentes et les paramètres appris (délai d'alignement, bruit).
-- **Le coordinateur** est la seule pièce qui parle à la fois à HA et à `dcad_core`.
+- **Le coordinateur** est la seule pièce qui parle à la fois à HA et à `watt_detective_core`.
 
 ### 5.3 Entités
 
 | Par appareil connu | Global |
 |---|---|
-| `sensor.<app>_power` (W, estimée) | `sensor.dcad_unexplained_power` |
-| `sensor.<app>_energy` (kWh, `total_increasing`, compatible tableau Énergie) | `sensor.dcad_base_load` |
-| `binary_sensor.<app>_running` (si pas d'indicateur natif) | `sensor.dcad_candidates` (nombre, détail en attributs) |
+| `sensor.<app>_power` (W, estimée) | `sensor.watt_detective_unexplained_power` |
+| `sensor.<app>_energy` (kWh, `total_increasing`, compatible tableau Énergie) | `sensor.watt_detective_base_load` |
+| `binary_sensor.<app>_running` (si pas d'indicateur natif) | `sensor.watt_detective_candidates` (nombre, détail en attributs) |
 | `sensor.<app>_signature_confidence` (diagnostic) | |
 
 ### 5.4 Appareils découverts
@@ -193,10 +193,8 @@ C'est le pont entre l'objectif 2 et l'objectif 1.
 |---|---|---|
 | Capteur général | **Linky via TIC** et **Shelly EM** | Le noyau doit accepter de la puissance apparente (TIC) comme de la puissance active (Shelly), ainsi que des fréquences de mise à jour d'environ 1 à 10 s. L'évaluation compare les deux sources sur les mêmes périodes. |
 | Puissance réactive | **Non disponible** | Le MVP travaille sur la puissance active ou apparente seule. Le modèle de données garde un canal optionnel pour plus tard. |
-| Distribution du noyau | **PyPI** | `dcad_core` est publié sur PyPI et figé en version dans `manifest.json`. Il faut une CI de publication. |
+| Distribution du noyau | **PyPI** | `watt_detective_core` est publié sur PyPI et figé en version dans `manifest.json`. Il faut une CI de publication. |
 | Multi-phase | **Plus tard** (jalon M5) | MVP mono-capteur. Les types portent quand même un identifiant de capteur pour pouvoir étendre. |
-
-## 9. Questions ouvertes
-
-1. **Nom définitif** du domaine HA et du package (`dcad` / `dcad_core` sont provisoires).
-2. **Linky ou Shelly comme source principale ?** Il faut aussi savoir si les deux mesurent le même périmètre (tout le logement, ou un circuit pour le Shelly).
+| Nom | **`watt_detective`** | Domaine HA `watt_detective`, package PyPI `watt_detective_core`. |
+| Périmètre des capteurs | Linky et Shelly EM mesurent **tous deux le logement entier** | Ce sont deux mesures redondantes du même signal. |
+| Source principale | **Les deux, à comparer** | Le MVP accepte l'un ou l'autre comme capteur général. Avec des enregistrements simultanés, l'évaluation compare la qualité de détection obtenue avec chacun avant de recommander un choix par défaut. |
